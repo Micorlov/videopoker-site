@@ -11,6 +11,7 @@
 - every <img> carries alt text and width/height, so nothing shifts as it loads
 - the sitemap lists exactly the indexable pages, and the feed lists the newest posts
 """
+# redeploy trigger 2026-11-30
 import html, json, pathlib, re, sys, urllib.parse
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
