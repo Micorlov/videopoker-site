@@ -28,6 +28,20 @@ class AppPageTests(unittest.TestCase):
             if not (build.CONTENT / "apps" / f"{g['app']}.html").exists():
                 self.assertIn(f'href="{g["url"]}"', build.PAGES[f"/{g['app']}/"], g["slug"])
 
+    def test_an_app_with_a_trailer_embeds_it_and_describes_it_in_json_ld(self):
+        for app in (a for a in self.apps if a.get("video")):
+            page = build.PAGES[app["url"]]
+            vid = app["video"]["youtube"]
+            self.assertIn(f'src="https://www.youtube-nocookie.com/embed/{vid}"', page, app["slug"])
+            self.assertIn('"@type": "VideoObject"', page, app["slug"])
+            self.assertIn(f"https://www.youtube.com/watch?v={vid}", page, app["slug"])
+
+    def test_omaha_pages_no_longer_claim_no_ads(self):
+        # The Omaha app shows AdMob ads since 1.2.2.
+        for path, page in build.PAGES.items():
+            if path == "/OmahaPoker/" or path.startswith("/blog/omaha"):
+                self.assertNotIn("no ads", page.lower(), path)
+
 
 if __name__ == "__main__":
     unittest.main()

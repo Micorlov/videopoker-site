@@ -652,6 +652,15 @@ def build_home(apps, posts, abs_, skills=(), guides=()):
     )
 
 
+def video_embed(app):
+    """The app's trailer, if it has one. Its title is the app name, so it adds no text to translate."""
+    if not app.get("video"):
+        return ""
+    return (f'\n  <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/{app["video"]["youtube"]}" '
+            f'title="{esc(app["name"])}" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" '
+            f'allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>')
+
+
 def app_schema(app, screenshots):
     s = {
         "@context": "https://schema.org",
@@ -667,6 +676,18 @@ def app_schema(app, screenshots):
         "author": {"@type": "Person", "@id": PERSON_ID, "name": AUTHOR},
         "publisher": {"@type": "Organization", "@id": ORG_ID, "name": STUDIO, "email": EMAIL},
     }
+    if app.get("video"):
+        v = app["video"]["youtube"]
+        s["video"] = {
+            "@type": "VideoObject",
+            "name": app["name"],
+            "description": app["tagline"],
+            "thumbnailUrl": f"https://i.ytimg.com/vi/{v}/hqdefault.jpg",
+            "uploadDate": app["video"]["uploaded"],
+            "duration": app["video"]["duration"],
+            "embedUrl": f"https://www.youtube-nocookie.com/embed/{v}",
+            "contentUrl": f"https://www.youtube.com/watch?v={v}",
+        }
     if app["status"] == "live":
         s["installUrl"] = app["play_url"]
         s["isAccessibleForFree"] = True
@@ -742,7 +763,7 @@ def build_app(app, apps, posts, abs_, guides=()):
 </div>
 
 <section class="wrap" id="screens">
-  <h2>What it looks like</h2>
+  <h2>What it looks like</h2>{video_embed(app)}
   <div class="strip {wide}">
 {chr(10).join(shots)}
   </div>
