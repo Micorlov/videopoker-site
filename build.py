@@ -97,6 +97,9 @@ def load_apps():
         app["description"] = play["description"]
         app["screenshots"] = play["screenshots"]
         app["play_url"] = f"https://play.google.com/store/apps/details?id={app['package']}"
+        # The buttons on the app's own page tell Play, and so GA, where an install came from.
+        referrer = f"utm_source=michaelorlov.com&utm_medium=app_page&utm_campaign={app['slug']}"
+        app["page_play_url"] = app["play_url"] + "&referrer=" + urllib.parse.quote(referrer, safe="")
         app["url"] = f"/{app['slug']}/"
         app["icon"] = f"/img/apps/{app['slug']}/icon.jpg"
         app["short_name"], _, app["sub_name"] = (s.strip() for s in app["name"].partition(":"))
@@ -683,6 +686,19 @@ def app_posts_section(app, posts, abs_, heading="From the blog"):
 </section>"""
 
 
+def app_guides_section(app, guides):
+    mine = [g for g in guides if g.get("app") == app["slug"]]
+    if not mine:
+        return ""
+    lede = ("How-to guides that go with this app." if app["category"] in ("Tools", "Video tools")
+            else "Rules, strategy and how-to guides that go with this game.")
+    return f"""<section class="wrap" id="guides">
+  <h2>Guides</h2>
+  <p class="section-lede">{lede}</p>
+  {skill_items(mine, summary=True)}
+</section>"""
+
+
 def more_apps_section(app, apps):
     return f"""<section class="wrap" id="more">
   <h2>More from {STUDIO}</h2>
@@ -691,9 +707,11 @@ def more_apps_section(app, apps):
 </section>"""
 
 
-def build_app(app, apps, posts, abs_):
+def build_app(app, apps, posts, abs_, guides=()):
+    # Both Play buttons on the app's own page, header and hero, carry the app_page referrer.
+    own = {**app, "play_url": esc(app["page_play_url"], quote=True)}
     if (CONTENT / "apps" / f"{app['slug']}.html").exists():
-        return build_custom_app(app, apps, posts, abs_)
+        return build_custom_app(own, apps, posts, abs_)
     shots = []
     for name in app["screenshots"]:
         src = f"/img/apps/{app['slug']}/{name}"
@@ -701,7 +719,7 @@ def build_app(app, apps, posts, abs_):
         shots.append(f'    <img src="{src}" width="{w}" height="{h}" loading="lazy" alt="{esc(app["short_name"])} screenshot">')
     wide = "wide" if shots and image_size(STATIC / f"img/apps/{app['slug']}/{app['screenshots'][0]}")[0] > 600 else ""
     if app["status"] == "live":
-        cta = f"""{play_button(app)}
+        cta = f"""{play_button(own)}
         <p class="cta-note">Free on Google Play. {esc(app['category'])}.</p>"""
     else:
         cta = """<span class="badge-soon">Coming soon</span>
@@ -744,6 +762,8 @@ def build_app(app, apps, posts, abs_):
   </dl>
 </section>
 
+{app_guides_section(app, guides)}
+
 {app_posts_section(app, posts, abs_)}
 
 {more_apps_section(app, apps)}
@@ -758,7 +778,7 @@ def build_app(app, apps, posts, abs_):
         og_image=shot_urls[0] if wide else None,
         body=body,
         group=app["slug"],
-        header_app=app,
+        header_app=own,
         schema=[app_schema(app, shot_urls), breadcrumb(("Home", "/"), (app["short_name"], None))],
     )
 
@@ -1240,8 +1260,8 @@ def build_404(apps):
 def build_sitemap(apps, posts, skills, built, guides=()):
     latest = posts[0]["modified"] if posts else None
     def app_mod(a):
-        # An app page lists its own posts, so it genuinely changes when one lands.
-        mine = [p["modified"] for p in posts if p["app"] == a["slug"]]
+        # An app page lists its own posts and guides, so it genuinely changes when one lands.
+        mine = [p["modified"] for p in [*posts, *guides] if p.get("app") == a["slug"]]
         return max(mine) if mine else None
 
     urls = [("/", latest)] + [(a["url"], app_mod(a)) for a in apps] + [("/blog/", latest)]
@@ -1329,7 +1349,7 @@ def collect():
     guides = load_guides()
     build_home(apps, posts, abs_, skills, guides)
     for app in apps:
-        build_app(app, apps, posts, abs_)
+        build_app(app, apps, posts, abs_, guides)
     build_blog(apps, posts, abs_)
     build_skills(skills)
     build_guides(guides)
