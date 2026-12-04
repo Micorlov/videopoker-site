@@ -59,12 +59,16 @@ test.describe('a published language', () => {
   })
 
   test('is canonical to itself and defers to English', async ({ page }) => {
+    // Only the German and Spanish blackjack posts are indexable translations.
+    const post = '/blog/blackjack-dealer-peek.html'
+    await page.goto(`/de${post}`)
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', new RegExp(`/de${post}$`))
+    await expect(page.locator('link[hreflang="x-default"]')).toHaveAttribute('href', new RegExp(`com${post}$`))
+    await expect(page.locator('link[hreflang="de"]')).toHaveAttribute('href', new RegExp(`/de${post}$`))
+    // Every other translated page stays out of search and names no alternates.
     await page.goto(`/${sample.code}/blog/`)
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
-      'href', new RegExp(`/${sample.code}/blog/$`))
-    await expect(page.locator('link[hreflang="x-default"]')).toHaveAttribute('href', /\/blog\/$/)
-    await expect(page.locator(`link[hreflang="${sample.code}"]`)).toHaveAttribute(
-      'href', new RegExp(`/${sample.code}/blog/$`))
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex,follow')
+    await expect(page.locator('link[hreflang][rel="alternate"]')).toHaveCount(0)
   })
 
   test('keeps its links inside its own tree', async ({ page }) => {

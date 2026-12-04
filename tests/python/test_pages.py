@@ -64,7 +64,8 @@ class TestAlternates(Base):
     def test_play_regional_locales_point_at_their_language(self):
         block = pages.alternates_block("/", [self.es], self.en, SITE)
         self.assertIn('hreflang="es-419" href="https://michaelorlov.com/es/"', block)
-        self.assertIn('hreflang="en-IN" href="https://michaelorlov.com/"', block)
+        self.assertIn('hreflang="en" href="https://michaelorlov.com/"', block)
+        self.assertNotIn('hreflang="en-', block)
 
     def test_x_default_is_english(self):
         block = pages.alternates_block("/blog/", [self.es], self.en, SITE)
