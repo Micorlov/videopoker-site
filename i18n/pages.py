@@ -118,10 +118,16 @@ def picker_block(path, languages, default, current, label="Language"):
             f'</details>')
 
 
-def finish(page, path, locale, languages, default, site, label="Language"):
-    """Fill the alternates and the language menu on a page that is otherwise done."""
+def finish(page, path, locale, languages, default, site, label="Language", listed=False):
+    """Fill the alternates and the language menu on a page that is otherwise done.
+
+    listed is the languages to name in hreflang: False for every one in languages,
+    None for no hreflang at all (a noindex page belongs to no set).
+    """
+    listed = languages if listed is False else listed
+    alternates = "" if listed is None else alternates_block(path, listed, default, site)
     return (page
-            .replace(ALTERNATES, alternates_block(path, languages, default, site))
+            .replace(ALTERNATES, alternates)
             .replace(PICKER, picker_block(path, languages, default, locale, label)))
 
 

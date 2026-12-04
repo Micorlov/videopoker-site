@@ -63,9 +63,12 @@ for page in sorted(OUT.rglob("*.html")):
         problems.append(f"{rel}: stray GA id {other}")
     for block in re.findall(r'<script type="application/ld\+json">(.*?)</script>', h, re.S):
         try:
-            json.loads(block)
+            doc = json.loads(block)
         except ValueError as e:
             problems.append(f"{rel}: bad JSON-LD ({e})")
+            continue
+        if doc.get("@type") == "BreadcrumbList" and not all(i.get("name") for i in doc["itemListElement"]):
+            problems.append(f"{rel}: breadcrumb item without a name")
     for tag in re.findall(r"<img\b[^>]*>", h):
         if "alt=" not in tag:
             problems.append(f"{rel}: <img> without alt ({tag[:60]})")

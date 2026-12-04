@@ -37,7 +37,7 @@ META_PROPS = frozenset({"og:title", "og:description"})
 # The JSON-LD fields that are written for people. Everything else in a block is
 # a URL, an @id, a date, a type or a number, and must not be touched.
 SCHEMA_KEYS = frozenset({"name", "description", "headline", "articleSection",
-                         "alternateName", "caption", "abstract", "disambiguatingDescription"})
+                         "text", "alternateName", "caption", "abstract", "disambiguatingDescription"})
 
 TAG = re.compile(r"(<[^>]*>)")
 TAG_NAME = re.compile(r"</?\s*([a-zA-Z][\w:-]*)")

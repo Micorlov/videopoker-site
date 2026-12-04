@@ -40,7 +40,7 @@ def source_text():
     for text in build.CHROME:
         seen.add(text)
         found.append(text)
-    for path, page in build.PAGES.items():
+    for path, page in [*build.PAGES.items(), *build.BASE_PAGES.items()]:
         if not build.translatable(path, page):
             continue
         for s in segments.extract(page):

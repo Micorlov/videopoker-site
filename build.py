@@ -54,6 +54,16 @@ DESC_MAX = 160
 # prefix under it. A language appears only once its translations are committed.
 DEFAULT_LOCALE, LANGUAGES = locales.load()
 PAGES = {}  # site path -> the finished English page, in build order
+# content/seo.json adds FAQs, sharper titles and related links to chosen pages.
+# BASE_PAGES keeps those pages without the extras, so a language that has not
+# translated them yet still publishes the page instead of losing it.
+SEO = {}
+BASE_PAGES = {}
+TITLES = {}  # post/guide url -> title, for the related-link lists
+# The only translated pages offered to search (sitemap, hreflang, no noindex):
+# these languages' blackjack posts, which already rank.
+INDEXED_LOCALES = ("de", "es")
+BLACKJACK_APPS = ("Blackjack21", "BlackjackCoach")
 LOCALES_MARKER = "@@LOCALES@@"
 
 # The strings the site shows that are on no page, so the walk over the built
@@ -234,6 +244,53 @@ def breadcrumb(*items):
             el["item"] = SITE + url
         elements.append(el)
     return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": elements}
+
+
+def indexable(path, code, posts):
+    """Whether search engines should see this page in this language."""
+    if path.startswith("/skills/"):
+        return False
+    if code == "en":
+        return True
+    return code in INDEXED_LOCALES and any(p["url"] == path and p["app"] in BLACKJACK_APPS for p in posts)
+
+
+def link_list(urls):
+    items = "".join(f'<li><a href="{u}">{TITLES[u]}</a></li>' for u in urls)
+    return f"<ul>{items}</ul>"
+
+
+def link_section(heading, urls):
+    if not urls:
+        return ""
+    return f'''<section class="wrap" id="popular">
+  <h2>{heading}</h2>
+  <div class="listing">{link_list(urls)}</div>
+</section>'''
+
+
+def seo_extras(url):
+    """(html, schema) for a page's FAQ and related links; empty without an entry."""
+    seo = SEO.get(url)
+    if not seo:
+        return "", []
+    qa = "".join(f"\n<h3>{esc(q)}</h3>\n<p>{esc(a)}</p>" for q, a in seo["faq"])
+    block = (f"\n<h2>Frequently asked questions</h2>{qa}"
+             f"\n<h2>Related reading</h2>\n{link_list(seo['related'])}")
+    schema = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}}
+        for q, a in seo["faq"]]}
+    return block, [schema]
+
+
+def top_cta(app):
+    """The install button under a quick-win post's standfirst."""
+    referrer = f"utm_source=michaelorlov.com&utm_medium=quick_win&utm_campaign={app['slug']}"
+    url = esc(app["play_url"] + "&referrer=" + urllib.parse.quote(referrer, safe=""), quote=True)
+    return f'''<div class="cta-row">
+    {play_button({**app, "play_url": url})}
+    <p class="cta-note"><a href="{app['url']}">{esc(app['name'])}</a></p>
+  </div>'''
 
 
 def post_items(posts, apps_by_slug, show_app=True, summary=False):
@@ -440,27 +497,43 @@ def localize_site(requested=None):
     for path, text in PAGES.items():
         if not translatable(path, text):
             continue
-        texts = segments.extract(text)
+        versions = [(t, segments.extract(t)) for t in (text, BASE_PAGES.get(path)) if t]
         for loc in wanted:
             mem = memories[loc.code]
-            if mem.covers(texts):
-                built.setdefault(path, {})[loc.code] = l10n.localize(text, path, loc, mem, SITE, texts)
+            for version, texts in versions:
+                if mem.covers(texts):
+                    built.setdefault(path, {})[loc.code] = l10n.localize(version, path, loc, mem, SITE, texts)
+                    break
     return built, memories, wanted
 
 
-def emit(built, memories, wanted):
+def noindex(page_html):
+    if 'name="robots"' in page_html or 'http-equiv="refresh"' in page_html:
+        return page_html
+    return page_html.replace('<link rel="canonical"', '<meta name="robots" content="noindex,follow">\n<link rel="canonical"', 1)
+
+
+def emit(built, memories, wanted, posts):
     """Write every page to disk: English, then each language that has it."""
     by_code = {loc.code: loc for loc in wanted}
     active = json.dumps(sorted({code for page in built.values() for code in page}))
     for path, text in PAGES.items():
         available = [by_code[c] for c in by_code if c in built.get(path, {})]
         available.sort(key=lambda loc: [l.code for l in wanted].index(loc.code))
-        english = l10n.finish(text, path, DEFAULT_LOCALE, available, DEFAULT_LOCALE, SITE)
+        # hreflang ties together only the versions search is allowed to index.
+        listed = [loc for loc in available if indexable(path, loc.code, posts)]
+
+        def finish(page_html, loc, label="Language"):
+            wanted_here = indexable(path, loc.code, posts) and 'name="robots"' not in page_html
+            done = l10n.finish(page_html, path, loc, available, DEFAULT_LOCALE, SITE, label,
+                               listed if wanted_here else None)
+            return done if indexable(path, loc.code, posts) else noindex(done)
+
+        english = finish(text, DEFAULT_LOCALE)
         write_file(path, english.replace(LOCALES_MARKER, active))
         for loc in available:
             label = memories[loc.code].get(PICKER_LABEL) or PICKER_LABEL
-            page_html = l10n.finish(built[path][loc.code], path, loc, available,
-                                    DEFAULT_LOCALE, SITE, label)
+            page_html = finish(built[path][loc.code], loc, label)
             # Skill notes stay English until they are translated. A language
             # that does not have /skills/ yet still shows the nav link, pointed
             # at the English page rather than a prefix that was never built.
@@ -521,7 +594,7 @@ def build_home(apps, posts, abs_, skills=(), guides=()):
       <h1>Orlov Games <span class="dash" aria-hidden="true">—</span> <span class="sub">Small games for Android</span></h1>
       <p class="lede">Card tables, casino classics, puzzles and a couple of useful tools, made by Michael Orlov in Israel. The casino games play for chips only: no real money, ever.</p>
       <div class="cta-row">
-        <a class="play" href="#apps">See all {len(apps)} apps</a>
+        <a class="play" href="#apps">See all {len(live)} apps</a>
         <a class="ghost text-link" href="/blog/">Read the blog</a>
       </div>
     </div>
@@ -584,6 +657,7 @@ def build_home(apps, posts, abs_, skills=(), guides=()):
   {app_cards(live)}
 </section>
 {testing_section}
+{link_section("Popular guides", list(SEO))}
 <section class="wrap band" id="blog">
   <p class="hud-kicker"><span class="pip" aria-hidden="true"></span><a href="{FEED}">RSS</a></p>
   <div class="section-head">
@@ -644,7 +718,7 @@ def build_home(apps, posts, abs_, skills=(), guides=()):
     page(
         "/",
         title=f"{STUDIO}: Android games and apps by Michael Orlov",
-        description=f"{len(apps)} Android games and apps by Michael Orlov: video poker, blackjack, Omaha, slots, dominoes, pool and block puzzles. Most play offline, none for real money.",
+        description=f"{len(live)} Android games and apps by Michael Orlov: video poker, blackjack, Omaha, slots, dominoes, pool and block puzzles. Most play offline, none for real money.",
         og_title=STUDIO,
         body=body,
         group="Home",
@@ -664,7 +738,7 @@ def video_embed(app):
 def app_schema(app, screenshots):
     s = {
         "@context": "https://schema.org",
-        "@type": "MobileApplication",
+        "@type": ["SoftwareApplication", "MobileApplication"],
         "name": app["name"],
         "operatingSystem": "Android",
         "applicationCategory": "UtilitiesApplication" if app["category"] in ("Tools", "Video tools") else "GameApplication",
@@ -689,10 +763,17 @@ def app_schema(app, screenshots):
             "contentUrl": f"https://www.youtube.com/watch?v={v}",
         }
     if app["status"] == "live":
-        s["installUrl"] = app["play_url"]
+        # The plain listing URL: own pages hand in a play_url already escaped for HTML.
+        store = f"https://play.google.com/store/apps/details?id={app['package']}"
+        s["installUrl"] = s["downloadUrl"] = store
         s["isAccessibleForFree"] = True
         s["offers"] = {"@type": "Offer", "price": "0", "priceCurrency": "USD"}
     return s
+
+
+def app_popular_section(app):
+    return link_section("Popular reading", [u for u, s in SEO.items() if s["cta"] == app["slug"]
+                                            or (u.startswith("/guides/") and app["slug"] == "Blackjack21")])
 
 
 def app_posts_section(app, posts, abs_, heading="From the blog"):
@@ -785,6 +866,8 @@ def build_app(app, apps, posts, abs_, guides=()):
 
 {app_guides_section(app, guides)}
 
+{app_popular_section(app)}
+
 {app_posts_section(app, posts, abs_)}
 
 {more_apps_section(app, apps)}
@@ -806,7 +889,7 @@ def build_app(app, apps, posts, abs_, guides=()):
 
 def build_custom_app(app, apps, posts, abs_):
     meta, body = read_front(CONTENT / "apps" / f"{app['slug']}.html")
-    body = body.replace("<!-- @posts -->", app_posts_section(app, posts, abs_, "How these games work"))
+    body = body.replace("<!-- @posts -->", app_popular_section(app) + "\n" + app_posts_section(app, posts, abs_, "How these games work"))
     body = body.replace("<!-- @more-apps -->", more_apps_section(app, apps))
     page(
         app["url"],
@@ -933,10 +1016,18 @@ def build_post(p, posts, abs_):
         if related
         else ""
     )
+    seo = SEO.get(p["url"], {})
+    extra, faq_schema = seo_extras(p["url"])
+    foot = '<div class="post-foot">'
+    article = p["body"].strip()
+    if extra:
+        head, found, tail = article.partition(foot)
+        article = head + extra.lstrip() + "\n\n" + found + tail
+    cta = "\n    " + top_cta(abs_[seo["cta"]]) if seo else ""
     page(
         p["url"],
-        title=fit_title(p["seo_title"]),
-        description=p["seo_description"],
+        title=seo.get("title") or fit_title(p["seo_title"]),
+        description=seo.get("description") or p["seo_description"],
         og_title=plain,
         og_type="article",
         og_image="/img/og-card.png" if p["app"] == "VideoPoker" else None,
@@ -947,11 +1038,11 @@ def build_post(p, posts, abs_):
   <div class="post-head">
     <p class="kicker"><a href="/blog/">Blog</a> · <a href="/blog/{app['slug']}/">{esc(app['short_name'])}</a> · <time datetime="{p['date']}">{nice_date(p['date'])}</time></p>
     <h1>{p['title']}</h1>
-    <p class="standfirst">{p['standfirst']}</p>
+    <p class="standfirst">{p['standfirst']}</p>{cta}
   </div>
 
   <article class="post-body">
-{p['body'].strip()}
+{article}
   </article>
 {post_sequence(older, newer)}
 {more}
@@ -979,6 +1070,7 @@ def build_post(p, posts, abs_):
                 "about": {"@type": "MobileApplication", "name": app["name"], "url": SITE + app["url"]},
             },
             breadcrumb(("Home", "/"), ("Blog", "/blog/"), (app["short_name"], f"/blog/{app['slug']}/"), (plain, None)),
+            *faq_schema,
         ],
     )
 
@@ -1157,11 +1249,13 @@ def build_guide(g, guides):
   </aside>"""
         if others else ""
     )
+    seo = SEO.get(g["url"], {})
+    extra, faq_schema = seo_extras(g["url"])
     header_app = {"status": "live", "play_url": esc(g["play_url"], quote=True), "slug": g.get("app", g["package"])}
     page(
         g["url"],
-        title=fit_title(g["seo_title"]),
-        description=g["seo_description"],
+        title=seo.get("title") or fit_title(g["seo_title"]),
+        description=seo.get("description") or g["seo_description"],
         og_title=plain,
         og_type="article",
         published=g["date"],
@@ -1177,7 +1271,7 @@ def build_guide(g, guides):
   </div>
 
   <article class="post-body">
-{g['body'].strip()}
+{g['body'].strip()}{extra}
   </article>
   <div class="wrap-inner">
   {guide_cta(g)}
@@ -1216,6 +1310,7 @@ def build_guide(g, guides):
                 "author": {"@type": "Organization", "@id": ORG_ID, "name": STUDIO},
             },
             breadcrumb(("Home", "/"), ("Guides", "/guides/"), (plain, None)),
+            *faq_schema,
         ],
     )
 
@@ -1278,7 +1373,7 @@ def build_404(apps):
     )
 
 
-def build_sitemap(apps, posts, skills, built, guides=()):
+def build_sitemap(apps, posts, built, guides=()):
     latest = posts[0]["modified"] if posts else None
     def app_mod(a):
         # An app page lists its own posts and guides, so it genuinely changes when one lands.
@@ -1291,19 +1386,16 @@ def build_sitemap(apps, posts, skills, built, guides=()):
         if mine:
             urls.append((f"/blog/{a['slug']}/", max(p["modified"] for p in mine)))
     urls += [(p["url"], p["modified"]) for p in posts]
-    if skills:
-        urls.append(("/skills/", max(s["modified"] for s in skills)))
-        urls += [(s["url"], s["modified"]) for s in skills]
     if guides:
         urls.append(("/guides/", max(g["modified"] for g in guides)))
         urls += [(g["url"], g["modified"]) for g in guides]
-    # Every language that carries a page is listed under its own URL. The
-    # hreflang set that ties them together is on the pages themselves.
+    # Only indexable pages (see indexable()): skill notes and most translations
+    # are noindex and stay out. The hreflang sets are on the pages themselves.
     rows = "\n".join(
         f"  <url><loc>{SITE}{prefix + u}</loc>"
         + (f"<lastmod>{m}</lastmod>" if m else "") + "</url>"
         for u, m in urls
-        for prefix in [""] + [f"/{code}" for code in sorted(built.get(u, {}))]
+        for prefix in [""] + [f"/{code}" for code in sorted(built.get(u, {})) if indexable(u, code, posts)]
     )
     (OUT / "sitemap.xml").write_text(
         f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{rows}\n</urlset>\n'
@@ -1362,21 +1454,37 @@ def collect():
     tools/translate.py calls this to learn what text the site contains without
     producing a site.
     """
-    PAGES.clear()
     apps = load_apps()
     abs_ = {a["slug"]: a for a in apps}
     posts = load_posts(abs_)
     skills = load_skills()
     guides = load_guides()
-    build_home(apps, posts, abs_, skills, guides)
-    for app in apps:
-        build_app(app, apps, posts, abs_, guides)
-    build_blog(apps, posts, abs_)
-    build_skills(skills)
-    build_guides(guides)
-    build_legal(apps, abs_)
-    build_404(apps)
-    redirect("/terms.html", "/VideoPoker/terms.html")
+    TITLES.update({p["url"]: p["title"] for p in posts})
+    TITLES.update({g["url"]: esc(g["title"]) for g in guides})
+
+    def build_all():
+        PAGES.clear()
+        build_home(apps, posts, abs_, skills, guides)
+        for app in apps:
+            build_app(app, apps, posts, abs_, guides)
+        build_blog(apps, posts, abs_)
+        build_skills(skills)
+        build_guides(guides)
+        build_legal(apps, abs_)
+        build_404(apps)
+        redirect("/terms.html", "/VideoPoker/terms.html")
+        # Old addresses that now 404, in both the /x and /x/ forms.
+        for old, target in (("/dirtbike", "/DirtBikeFlorida/"), ("/salary", "/")):
+            redirect(old + "/", target)
+            redirect(old + ".html", target)
+
+    SEO.clear()
+    build_all()
+    plain = dict(PAGES)
+    SEO.update(json.loads((CONTENT / "seo.json").read_text()))
+    build_all()
+    BASE_PAGES.clear()
+    BASE_PAGES.update({path: t for path, t in plain.items() if PAGES[path] != t})
     return apps, posts, skills, guides, abs_
 
 
@@ -1388,9 +1496,9 @@ def main():
     apps, posts, skills, guides, abs_ = collect()
 
     built, memories, wanted = localize_site(requested)
-    emit(built, memories, wanted)
+    emit(built, memories, wanted, posts)
     published = sorted({code for page in built.values() for code in page})
-    build_sitemap(apps, posts, skills, built, guides)
+    build_sitemap(apps, posts, built, guides)
     build_feed(posts, abs_, DEFAULT_LOCALE)
     for loc in wanted:
         if loc.code in published:
