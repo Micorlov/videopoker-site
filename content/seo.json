@@ -1,0 +1,376 @@
+{
+ "/blog/blackjack-dealer-peek.html": {
+  "title": "Blackjack peek rule: when the dealer checks for blackjack",
+  "description": "What the blackjack peek is, when the dealer checks the hole card for a natural, how often it finds one and what it saves you on a double down.",
+  "cta": "Blackjack21",
+  "faq": [
+   [
+    "What is the peek in blackjack?",
+    "With an ace or a ten-value card showing, the dealer looks at the face-down card for blackjack before any player acts."
+   ],
+   [
+    "When does the dealer peek?",
+    "Only with an ace or a ten-value up-card. With a 2 to 9 showing the dealer cannot have a natural, so there is nothing to check."
+   ],
+   [
+    "How often does the peek find a blackjack?",
+    "In a fresh six-deck shoe, 30.87% of the time with an ace up and 7.72% with a ten-value card up."
+   ],
+   [
+    "What happens in a game without a peek?",
+    "You may double or split before the dealer's natural is revealed, and can lose the extra chips unless the table takes the original bet only."
+   ]
+  ],
+  "related": [
+   "/blog/blackjack-doubling-down-one-card.html",
+   "/blog/blackjack-doubling-9-10-11.html",
+   "/blog/blackjack-odds-of-a-natural.html",
+   "/blog/blackjack-house-edge-rule-by-rule.html"
+  ]
+ },
+ "/blog/blackjack-doubling-down-one-card.html": {
+  "title": "Blackjack double down rules: one card, double the bet",
+  "description": "Blackjack double down rules: match your bet, take exactly one card and stand. When doubling pays and which house rules restrict it.",
+  "cta": "Blackjack21",
+  "faq": [
+   [
+    "What does double down mean in blackjack?",
+    "You add a second bet equal to the first, receive exactly one more card and then stand."
+   ],
+   [
+    "Can you hit again after doubling down?",
+    "No. You get one card only, even if it leaves you on a low total."
+   ],
+   [
+    "Which hands can you double?",
+    "That depends on the table. Some allow any first two cards, others only 9, 10 or 11, or only 10 or 11."
+   ],
+   [
+    "Can you double after splitting?",
+    "Only where the table allows double after split. Check the rules before you play."
+   ]
+  ],
+  "related": [
+   "/blog/blackjack-doubling-9-10-11.html",
+   "/blog/doubling-soft-hands-ace-two-to-ace-seven.html",
+   "/blog/blackjack-dealer-peek.html",
+   "/blog/blackjack-house-edge-rule-by-rule.html"
+  ]
+ },
+ "/blog/blackjack-doubling-9-10-11.html": {
+  "title": "When to double down in blackjack: hard 9, 10 and 11",
+  "description": "When to double in blackjack: hard 11 against 2 to 10, hard 10 against 2 to 9 and hard 9 against 3 to 6 in a six-deck, soft 17 stand game.",
+  "cta": "BlackjackCoach",
+  "faq": [
+   [
+    "When should you double on 11?",
+    "Against a dealer 2 to 10. Against an ace, hit when the dealer stands on soft 17."
+   ],
+   [
+    "When should you double on 10?",
+    "Against a dealer 2 to 9. Against a 10 or an ace, hit."
+   ],
+   [
+    "When should you double on 9?",
+    "Against a dealer 3 to 6 only. Hit against every other card."
+   ],
+   [
+    "What if the table does not allow the double?",
+    "Hit instead. Hard 9, 10 and 11 never stand."
+   ]
+  ],
+  "related": [
+   "/blog/blackjack-doubling-down-one-card.html",
+   "/blog/doubling-soft-hands-ace-two-to-ace-seven.html",
+   "/blog/blackjack-odds-of-a-natural.html",
+   "/blog/blackjack-dealer-peek.html"
+  ]
+ },
+ "/blog/blackjack-odds-of-a-natural.html": {
+  "title": "Blackjack probability: the odds of being dealt a natural",
+  "description": "Blackjack probability explained: a natural comes up on 4.827% of single-deck hands and 4.749% with six decks. See the sum and what it means.",
+  "cta": "Blackjack21",
+  "faq": [
+   [
+    "What are the odds of getting blackjack?",
+    "With one deck the chance is 4.827%, about one hand in 20.7. With six decks it is 4.749%, about one in 21."
+   ],
+   [
+    "Do more decks change the odds much?",
+    "Only slightly. The figure falls from 4.827% with one deck towards 4.734% with endless decks."
+   ],
+   [
+    "Is a blackjack ever due?",
+    "No. The chance on the next hand stays about 4.7% however long it has been since the last one."
+   ],
+   [
+    "What if the dealer also has blackjack?",
+    "The hand is a push: your bet is returned and no bonus is paid."
+   ]
+  ],
+  "related": [
+   "/blog/blackjack-house-edge-rule-by-rule.html",
+   "/blog/blackjack-dealer-peek.html",
+   "/blog/blackjack-doubling-down-one-card.html",
+   "/blog/blackjack-doubling-9-10-11.html"
+  ]
+ },
+ "/blog/blackjack-house-edge-rule-by-rule.html": {
+  "title": "Blackjack house edge explained, rule by rule",
+  "description": "Where the blackjack house edge comes from and what each table rule costs: 3:2 or 6:5 payouts, deck count, soft 17, surrender and doubling.",
+  "cta": "Blackjack21",
+  "faq": [
+   [
+    "What is the house edge in blackjack?",
+    "It depends on the rules and on how you play. With basic strategy under reasonable rules it is around half a percent."
+   ],
+   [
+    "Which rule matters most?",
+    "The natural's payout. Paying 6:5 instead of 3:2 adds about 1.36 points to the house edge."
+   ],
+   [
+    "Why does the dealer have an edge at all?",
+    "You act first. If you bust, you lose even when the dealer would have busted too."
+   ],
+   [
+    "Can basic strategy remove the house edge?",
+    "No. It lowers the edge but does not remove it."
+   ]
+  ],
+  "related": [
+   "/guides/blackjack-basic-strategy.html",
+   "/guides/how-to-play-blackjack-rules.html",
+   "/blog/blackjack-odds-of-a-natural.html",
+   "/blog/blackjack-dealer-peek.html"
+  ]
+ },
+ "/guides/blackjack-basic-strategy.html": {
+  "title": "Blackjack basic strategy chart for beginners",
+  "description": "Blackjack basic strategy charts for hard totals, soft totals and pairs in a six-deck game, with the few rules a beginner should learn first.",
+  "cta": null,
+  "faq": [
+   [
+    "What is blackjack basic strategy?",
+    "It is the best play for each of your hands against each dealer up-card, worked out from the odds."
+   ],
+   [
+    "Does basic strategy guarantee a win?",
+    "No. It loses the least over the long run, and the house still keeps a small edge."
+   ],
+   [
+    "What should a beginner learn first?",
+    "Always split aces and eights, never split tens or fives, stand on hard 17 or more and skip insurance."
+   ],
+   [
+    "Do the charts fit every table?",
+    "No. These are for six decks with the dealer standing on all 17s. Other rules change some cells."
+   ]
+  ],
+  "related": [
+   "/guides/how-to-play-blackjack-rules.html",
+   "/blog/blackjack-house-edge-rule-by-rule.html",
+   "/blog/blackjack-doubling-9-10-11.html",
+   "/blog/blackjack-doubling-down-one-card.html"
+  ]
+ },
+ "/guides/how-to-play-blackjack-rules.html": {
+  "title": "Blackjack rules for beginners: how to play 21",
+  "description": "Blackjack rules for beginners: card values, one round from bet to payout, hit, stand, double down, split, insurance and surrender.",
+  "cta": null,
+  "faq": [
+   [
+    "What is the goal of blackjack?",
+    "To finish closer to 21 than the dealer without going over."
+   ],
+   [
+    "How much is an ace worth?",
+    "1 or 11, whichever is better for the hand."
+   ],
+   [
+    "What is a natural?",
+    "An ace and a ten-value card as your first two cards. It usually pays 3 to 2."
+   ],
+   [
+    "What happens on a tie?",
+    "It is a push and you keep your bet."
+   ]
+  ],
+  "related": [
+   "/guides/blackjack-basic-strategy.html",
+   "/blog/blackjack-house-edge-rule-by-rule.html",
+   "/blog/blackjack-dealer-peek.html",
+   "/blog/blackjack-doubling-down-one-card.html"
+  ]
+ },
+ "/blog/five-card-draw-history.html": {
+  "title": "5 card draw poker: history and how the game began",
+  "description": "Where 5 card draw poker came from: the early 20-card game, the move to 52 cards, when the draw appeared and which dates are uncertain.",
+  "cta": "VideoPoker",
+  "faq": [
+   [
+    "How does five-card draw work?",
+    "Each player gets five cards, there is a betting round, players may swap cards, and a second betting round follows."
+   ],
+   [
+    "Do three-card runs count in five-card draw?",
+    "Not in standard rules. A straight needs five cards in sequence, so a run of three has no value of its own."
+   ],
+   [
+    "When did the draw appear?",
+    "Draw poker is usually traced to about 1850. Which book printed it first is debated."
+   ],
+   [
+    "Why did early poker have no draw?",
+    "Four players with five cards each used the whole 20-card pack, so nothing was left to swap in."
+   ]
+  ],
+  "related": [
+   "/blog/five-card-poker-hand-frequencies.html",
+   "/blog/why-a-flush-beats-a-straight.html",
+   "/blog/dead-mans-hand-named-hands.html",
+   "/blog/drawing-one-card-to-a-flush.html"
+  ]
+ },
+ "/blog/five-card-poker-hand-frequencies.html": {
+  "title": "5 card poker hand odds: how rare each hand is",
+  "description": "Odds of every 5 card poker hand from 2,598,960 deals: royal flush 1 in 649,740, flush 1 in 509, straight 1 in 255, one pair 42%.",
+  "cta": "VideoPoker",
+  "faq": [
+   [
+    "How many five-card poker hands are there?",
+    "2,598,960 from a standard 52-card deck, ignoring order."
+   ],
+   [
+    "What is the rarest hand?",
+    "The royal flush: 4 hands, or one deal in 649,740, with no wild cards."
+   ],
+   [
+    "How often is a hand no pair?",
+    "50.12% of deals are high card only."
+   ],
+   [
+    "Is a three-card run a poker hand?",
+    "Not in standard five-card poker. Only a run of five makes a straight."
+   ]
+  ],
+  "related": [
+   "/blog/why-a-flush-beats-a-straight.html",
+   "/blog/five-card-draw-history.html",
+   "/blog/dead-mans-hand-named-hands.html",
+   "/blog/five-card-poker-tie-breaks.html"
+  ]
+ },
+ "/blog/why-a-flush-beats-a-straight.html": {
+  "title": "Does a flush beat a straight? Yes, and here is why",
+  "description": "A flush beats a straight because it is rarer: 5,108 flushes against 10,200 straights in five-card poker. See how both counts are worked out.",
+  "cta": "VideoPoker",
+  "faq": [
+   [
+    "Does a flush beat a straight?",
+    "Yes. In standard poker a flush ranks above a straight."
+   ],
+   [
+    "How much rarer is a flush?",
+    "About twice as rare: 5,108 flushes against 10,200 straights."
+   ],
+   [
+    "Does a full house beat a flush?",
+    "Yes. There are 3,744 full houses against 5,108 flushes."
+   ],
+   [
+    "Does a straight flush count as a flush?",
+    "No. It is its own, higher category, with 40 hands including the royal flushes."
+   ]
+  ],
+  "related": [
+   "/blog/five-card-poker-hand-frequencies.html",
+   "/blog/five-card-draw-history.html",
+   "/blog/five-card-poker-tie-breaks.html",
+   "/blog/dead-mans-hand-named-hands.html"
+  ]
+ },
+ "/blog/dead-mans-hand-named-hands.html": {
+  "title": "Dead man's hand: aces and eights, and its odds",
+  "description": "The dead man's hand is two pair, aces and eights, linked to Wild Bill Hickok in 1876. The disputed fifth card and the odds of being dealt it.",
+  "cta": "PokerVsDealer",
+  "faq": [
+   [
+    "What is the dead man's hand?",
+    "Two pair of aces and eights, usually given as the black ones."
+   ],
+   [
+    "What was the fifth card?",
+    "Accounts disagree, so no single card can be called correct."
+   ],
+   [
+    "How rare is aces and eights?",
+    "1,584 of 2,598,960 five-card hands, about one in 1,641."
+   ],
+   [
+    "Is it a strong hand?",
+    "It is ordinary two pair with aces high. Aces and nines would beat it."
+   ]
+  ],
+  "related": [
+   "/blog/five-card-poker-hand-frequencies.html",
+   "/blog/why-a-flush-beats-a-straight.html",
+   "/blog/five-card-draw-history.html"
+  ]
+ },
+ "/blog/holdem-check-raise.html": {
+  "title": "Check-raise in Texas Hold'em: how and when to use it",
+  "description": "How a check-raise works in Texas Hold'em, with a worked pot: the equity a caller needs, how often a bluff must succeed and when to avoid it.",
+  "cta": "HoldemCoach",
+  "faq": [
+   [
+    "What is a check-raise?",
+    "You check, an opponent bets, and you raise when the action returns to you."
+   ],
+   [
+    "Is check-raising allowed?",
+    "It is a standard move in most games, although some home games ban it by house rule."
+   ],
+   [
+    "Can you check-raise from the button on the flop?",
+    "No. You act last there, so checking ends the betting round."
+   ],
+   [
+    "How often must a check-raise bluff work?",
+    "In the example here, raising to 200 after a 60 bet into 100, folds are needed 55.6% of the time."
+   ]
+  ],
+  "related": [
+   "/blog/holdem-pot-odds.html",
+   "/blog/holdem-why-position-matters.html",
+   "/blog/holdem-continuation-bets.html"
+  ]
+ },
+ "/blog/what-243-ways-to-win-means.html": {
+  "title": "What does 243 ways to win mean on a slot?",
+  "description": "243 ways to win means 3 symbols on each of 5 reels: matches count left to right on adjacent reels, with no fixed paylines. See the maths.",
+  "cta": "BrasslightSlots",
+  "faq": [
+   [
+    "Why 243?",
+    "Five reels with three positions each give 3 x 3 x 3 x 3 x 3 = 243 left-to-right paths."
+   ],
+   [
+    "Do symbols have to be on a line?",
+    "No. They need to appear on adjacent reels starting from the first, in any row."
+   ],
+   [
+    "Do 243 ways pay more than paylines?",
+    "Not by itself. The pay table and reel strips set the return; ways games usually pay less per win."
+   ],
+   [
+    "Can you switch some ways off?",
+    "No. All paths are always live, with one total bet per spin."
+   ]
+  ],
+  "related": [
+   "/blog/wilds-on-a-ways-to-win-slot.html",
+   "/blog/slot-ways-left-to-right.html",
+   "/blog/slot-hit-frequency.html"
+  ]
+ }
+}
