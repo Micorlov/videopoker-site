@@ -138,6 +138,16 @@ use on listing pages and in the JSON-LD.
 `<head>`. `/sitemap.xml` lists every indexable page, and `static/robots.txt`
 points at it.
 
+Indexable means: every English page except `/skills/`, the German and Spanish
+blackjack posts, and every path in `content/search-console-keep.txt` (pages with
+Search Console impressions, skills included). Everything else carries `noindex,follow`, stays out of
+the sitemap and gets no `hreflang` (`indexable()` in `build.py`).
+
+`content/seo.json` gives chosen posts and guides a sharper title and
+description, a FAQ (with `FAQPage` JSON-LD), related links and a Play button
+under the standfirst; the home and app pages link to them. A language that has
+not translated those extras keeps publishing the page without them.
+
 ### Fonts
 
 Antonio and Archivo are self-hosted in `static/fonts/`, so the first paint waits

@@ -17,7 +17,7 @@ import html, json, pathlib, re, sys, urllib.parse
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "_site"
 sys.path.insert(0, str(ROOT))
-from build import DESC_MAX, FEED, GA_ID, SITE, TITLE_MAX, exists_exact  # noqa: E402
+from build import DESC_MAX, FEED, GA_ID, KEEP, SITE, TITLE_MAX, exists_exact  # noqa: E402
 from i18n import locales  # noqa: E402
 
 DESC_MIN = 70  # shorter than this and a search result has room it is not using
@@ -63,9 +63,12 @@ for page in sorted(OUT.rglob("*.html")):
         problems.append(f"{rel}: stray GA id {other}")
     for block in re.findall(r'<script type="application/ld\+json">(.*?)</script>', h, re.S):
         try:
-            json.loads(block)
+            doc = json.loads(block)
         except ValueError as e:
             problems.append(f"{rel}: bad JSON-LD ({e})")
+            continue
+        if doc.get("@type") == "BreadcrumbList" and not all(i.get("name") for i in doc["itemListElement"]):
+            problems.append(f"{rel}: breadcrumb item without a name")
     for tag in re.findall(r"<img\b[^>]*>", h):
         if "alt=" not in tag:
             problems.append(f"{rel}: <img> without alt ({tag[:60]})")
@@ -116,8 +119,8 @@ for page in sorted(OUT.rglob("*.html")):
         bare = rel[len(loc.prefix):] or "/"
         if f'hreflang="x-default" href="{SITE}{bare}"' not in h:
             problems.append(f"{rel}: x-default does not point at the English page")
-    if 'hreflang="en"' not in h:
-        problems.append(f"{rel}: no hreflang set")
+    if f'hreflang="{loc.hreflang[0]}" href="{SITE}{rel}"' not in h:
+        problems.append(f"{rel}: hreflang set does not list the page itself")
 
 # The 404 page redirects stale lower-case URLs. The decision has to happen above
 # the GA tag, or every redirect is also counted as a view of "Page not found".
@@ -132,6 +135,15 @@ for u in sorted(indexable - listed):
     problems.append(f"sitemap: missing {u}")
 for u in sorted(listed - indexable):
     problems.append(f"sitemap: lists non-indexable {u}")
+# Covers a missing page too: only built, noindex-free pages are in `indexable`.
+for u in sorted(KEEP - (indexable & listed)):
+    problems.append(f"keep list: {u} is missing, noindex or not in the sitemap")
+# hreflang must never point at a noindex page (x-default excepted: it stays on English).
+for u in sorted(indexable):
+    h = (OUT / u.lstrip("/") / ("index.html" if u.endswith("/") else "")).read_text()
+    for tag, href in re.findall(r'rel="alternate" hreflang="([^"]+)" href="([^"]+)"', h):
+        if tag != "x-default" and href[len(SITE):] not in indexable:
+            problems.append(f"{u}: hreflang {tag} points at a non-indexable page")
 
 feed = OUT / FEED.lstrip("/")
 items = []

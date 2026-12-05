@@ -27,8 +27,8 @@ export const excluded: string[] = registry.excluded
 // _site after the test files are collected, so anything read at import is stale
 // (and on a clean checkout, absent — which would quietly skip every test below).
 export function builtLanguages(): Language[] {
-  const prefixes = new Set(sitemapPaths().map((p) => p.split('/')[1]))
-  return languages.filter((l) => prefixes.has(l.code))
+  // Not from the sitemap: most translated pages are published but noindex.
+  return languages.filter((l) => fs.existsSync(path.join(ROOT, '_site', l.code, 'index.html')))
 }
 
 export interface PageHealth { errors: string[]; badResponses: string[] }
