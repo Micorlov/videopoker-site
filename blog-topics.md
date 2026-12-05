@@ -200,6 +200,7 @@ it came from. An empty list means the next run writes 5 new topics for it.
 
 ## Published
 
+- 2026-12-05 — Can you read this Omaha board? A wheel hidden in 3-T-2-T — OmahaPoker — `omaha-board-quiz-wheel-straight`
 - 2026-11-25 — Why Jacks or Better pays nothing on a low pair — VideoPoker — `jacks-or-better-low-pair-pays-nothing`
 - 2026-11-25 — Position in PLO: why acting last is worth more — OmahaPoker — `omaha-position-acting-last`
 - 2026-11-25 — Vingt-et-un to blackjack: where the game came from — Blackjack21 — `blackjack-vingt-et-un-origins`
