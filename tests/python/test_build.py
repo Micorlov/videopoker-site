@@ -43,5 +43,13 @@ class AppPageTests(unittest.TestCase):
                 self.assertNotIn("no ads", page.lower(), path)
 
 
+class IndexingTests(unittest.TestCase):
+    def test_the_keep_list_overrides_the_noindex_rules(self):
+        self.assertTrue(build.indexable("/skills/graphify.html", "de", []))
+        self.assertTrue(build.indexable("/blog/blackjack-never-hit-hard-17.html", "ja", []))
+        self.assertFalse(build.indexable("/skills/not-listed.html", "en", []))
+        self.assertFalse(build.indexable("/blog/not-listed.html", "ja", []))
+
+
 if __name__ == "__main__":
     unittest.main()

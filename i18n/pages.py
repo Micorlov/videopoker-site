@@ -85,7 +85,7 @@ def _language_meta(page, locale):
     return page.replace('content="en_GB"', f'content="{locale.og_locale}"', 1)
 
 
-def alternates_block(path, languages, default, site):
+def alternates_block(path, languages, default, site, default_listed=True):
     """<link rel="alternate" hreflang> for every language this page exists in.
 
     Google reads these as a set, so every page in the set lists every other one
@@ -93,7 +93,7 @@ def alternates_block(path, languages, default, site):
     with no tree of its own is sent.
     """
     links = []
-    for loc in [default] + list(languages):
+    for loc in ([default] if default_listed else []) + [l for l in languages if l != default]:
         href = site + localize_path(path, loc)
         for tag in loc.hreflang:
             links.append(f'<link rel="alternate" hreflang="{tag}" href="{href}">')
@@ -118,14 +118,16 @@ def picker_block(path, languages, default, current, label="Language"):
             f'</details>')
 
 
-def finish(page, path, locale, languages, default, site, label="Language", listed=False):
+def finish(page, path, locale, languages, default, site, label="Language", listed=False,
+           default_listed=True):
     """Fill the alternates and the language menu on a page that is otherwise done.
 
     listed is the languages to name in hreflang: False for every one in languages,
     None for no hreflang at all (a noindex page belongs to no set).
+    default_listed is False when the English page is itself noindex.
     """
     listed = languages if listed is False else listed
-    alternates = "" if listed is None else alternates_block(path, listed, default, site)
+    alternates = "" if listed is None else alternates_block(path, listed, default, site, default_listed)
     return (page
             .replace(ALTERNATES, alternates)
             .replace(PICKER, picker_block(path, languages, default, locale, label)))

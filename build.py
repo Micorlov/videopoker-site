@@ -60,8 +60,10 @@ PAGES = {}  # site path -> the finished English page, in build order
 SEO = {}
 BASE_PAGES = {}
 TITLES = {}  # post/guide url -> title, for the related-link lists
-# The only translated pages offered to search (sitemap, hreflang, no noindex):
-# these languages' blackjack posts, which already rank.
+# Offered to search (sitemap, hreflang, no noindex): English except /skills/,
+# these languages' blackjack posts, and every path in content/search-console-keep.txt
+# (pages that already had Search Console impressions, plus 4 GA4 landing pages).
+KEEP = frozenset((CONTENT / "search-console-keep.txt").read_text().split())
 INDEXED_LOCALES = ("de", "es")
 BLACKJACK_APPS = ("Blackjack21", "BlackjackCoach")
 LOCALES_MARKER = "@@LOCALES@@"
@@ -248,6 +250,8 @@ def breadcrumb(*items):
 
 def indexable(path, code, posts):
     """Whether search engines should see this page in this language."""
+    if (path if code == "en" else f"/{code}{path}") in KEEP:
+        return True
     if path.startswith("/skills/"):
         return False
     if code == "en":
@@ -521,12 +525,12 @@ def emit(built, memories, wanted, posts):
         available = [by_code[c] for c in by_code if c in built.get(path, {})]
         available.sort(key=lambda loc: [l.code for l in wanted].index(loc.code))
         # hreflang ties together only the versions search is allowed to index.
-        listed = [loc for loc in available if indexable(path, loc.code, posts)]
+        listed = [loc for loc in available if indexable(path, loc.code, posts)]  # English: see finish
 
         def finish(page_html, loc, label="Language"):
             wanted_here = indexable(path, loc.code, posts) and 'name="robots"' not in page_html
             done = l10n.finish(page_html, path, loc, available, DEFAULT_LOCALE, SITE, label,
-                               listed if wanted_here else None)
+                               listed if wanted_here else None, indexable(path, "en", posts))
             return done if indexable(path, loc.code, posts) else noindex(done)
 
         english = finish(text, DEFAULT_LOCALE)
@@ -1373,7 +1377,7 @@ def build_404(apps):
     )
 
 
-def build_sitemap(apps, posts, built, guides=()):
+def build_sitemap(apps, posts, built, guides=(), skills=()):
     latest = posts[0]["modified"] if posts else None
     def app_mod(a):
         # An app page lists its own posts and guides, so it genuinely changes when one lands.
@@ -1389,13 +1393,16 @@ def build_sitemap(apps, posts, built, guides=()):
     if guides:
         urls.append(("/guides/", max(g["modified"] for g in guides)))
         urls += [(g["url"], g["modified"]) for g in guides]
-    # Only indexable pages (see indexable()): skill notes and most translations
-    # are noindex and stay out. The hreflang sets are on the pages themselves.
+    if skills:
+        urls.append(("/skills/", max(p["modified"] for p in skills)))
+        urls += [(p["url"], p["modified"]) for p in skills]
+    # Only indexable pages (see indexable()); noindex ones stay out. The hreflang sets are on the pages themselves.
     rows = "\n".join(
         f"  <url><loc>{SITE}{prefix + u}</loc>"
         + (f"<lastmod>{m}</lastmod>" if m else "") + "</url>"
         for u, m in urls
-        for prefix in [""] + [f"/{code}" for code in sorted(built.get(u, {})) if indexable(u, code, posts)]
+        for prefix, code in [("", "en")] + [(f"/{c}", c) for c in sorted(built.get(u, {}))]
+        if indexable(u, code, posts)
     )
     (OUT / "sitemap.xml").write_text(
         f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{rows}\n</urlset>\n'
@@ -1498,7 +1505,7 @@ def main():
     built, memories, wanted = localize_site(requested)
     emit(built, memories, wanted, posts)
     published = sorted({code for page in built.values() for code in page})
-    build_sitemap(apps, posts, built, guides)
+    build_sitemap(apps, posts, built, guides, skills)
     build_feed(posts, abs_, DEFAULT_LOCALE)
     for loc in wanted:
         if loc.code in published:

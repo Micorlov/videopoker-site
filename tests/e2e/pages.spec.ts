@@ -17,7 +17,7 @@ for (const p of paths) {
 
       await expect(page).toHaveTitle(/\S/)
       await expect(page.locator('h1')).toHaveCount(1)
-      await expect(page.locator('header.bar a.mark')).toHaveAttribute('href', /^\/((de|es)\/)?$/)
+      await expect(page.locator('header.bar a.mark')).toHaveAttribute('href', /^\/((de|es|fr|ja|pt-BR|ru)\/)?$/)
       await expect(page.locator('footer a[href$="/privacy-policy.html"]')).toBeVisible()
 
       expect(health.errors, 'JS errors').toEqual([])

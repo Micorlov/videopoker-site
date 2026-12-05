@@ -138,8 +138,9 @@ use on listing pages and in the JSON-LD.
 `<head>`. `/sitemap.xml` lists every indexable page, and `static/robots.txt`
 points at it.
 
-Indexable means: every English page except `/skills/`, plus the German and
-Spanish blackjack posts. Everything else carries `noindex,follow`, stays out of
+Indexable means: every English page except `/skills/`, the German and Spanish
+blackjack posts, and every path in `content/search-console-keep.txt` (pages with
+Search Console impressions, skills included). Everything else carries `noindex,follow`, stays out of
 the sitemap and gets no `hreflang` (`indexable()` in `build.py`).
 
 `content/seo.json` gives chosen posts and guides a sharper title and
