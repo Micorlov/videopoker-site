@@ -1,0 +1,15 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.micorlov.videopoker",
+      "sha256_cert_fingerprints": [
+        "69:82:9E:F0:90:9D:43:95:2C:1B:EE:5B:76:E1:D9:77:68:71:9C:7C:9B:08:BB:8C:DB:BD:5E:B1:A5:97:EB:89",
+        "66:96:25:EC:22:A8:5E:4B:63:94:A5:B4:2E:7A:8A:0B:EA:7A:2A:0D:4E:59:AB:43:41:A1:9D:93:28:6D:DD:04"
+      ]
+    }
+  }
+]
