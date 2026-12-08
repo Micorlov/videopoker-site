@@ -538,14 +538,14 @@ def emit(built, memories, wanted, posts):
         for loc in available:
             label = memories[loc.code].get(PICKER_LABEL) or PICKER_LABEL
             page_html = finish(built[path][loc.code], loc, label)
-            # Skill notes stay English until they are translated. A language
-            # that does not have /skills/ yet still shows the nav link, pointed
-            # at the English page rather than a prefix that was never built.
-            for section in ("/skills/", "/guides/"):
-                if loc.code not in built.get(section, {}):
-                    page_html = page_html.replace(f'href="{loc.prefix}{section}', f'href="{section}')
-                    page_html = page_html.replace(
-                        f'href="{SITE}{loc.prefix}{section}', f'href="{SITE}{section}')
+            # A link to a page this language has not built (skill notes, an
+            # English-only post) points at the English page, not a 404.
+            def english_if_missing(m, loc=loc):
+                target = m.group(2)
+                missing = target in PAGES and loc.code not in built.get(target, {})
+                return m.group(1) + target if missing else m.group(0)
+            page_html = re.sub(f'(href="(?:{re.escape(SITE)})?){re.escape(loc.prefix)}(/[^"#?]*)',
+                               english_if_missing, page_html)
             write_file(loc.path(path), page_html.replace(LOCALES_MARKER, active))
 
 
