@@ -11,10 +11,10 @@
   // The deck code and score stay out of analytics.
   gtag('config', 'G-NS1LGN6P3Y', {content_group: 'VideoPoker', page_location: location.origin + location.pathname});
 </script>
-<title>Video Poker duel: same hands, highest score wins</title>
-<meta name="description" content="A friend challenged you to a Video Poker duel: the same Jacks or Better cards, higher score wins.">
+<title>Video Poker Miami duel: same hands, highest score wins</title>
+<meta name="description" content="A friend challenged you to a Video Poker Miami duel: the same Jacks or Better cards, higher score wins.">
 <meta name="robots" content="noindex">
-<meta property="og:title" content="Play my Video Poker duel">
+<meta property="og:title" content="Play my Video Poker Miami duel">
 <meta property="og:description" content="Same cards for everyone. Highest score wins.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://michaelorlov.com/img/og-card.png">
@@ -28,10 +28,10 @@
 </head>
 <body>
 <main>
-  <h1 id="title">Video Poker duel</h1>
+  <h1 id="title">Video Poker Miami duel</h1>
   <p id="rules">The same Jacks or Better cards for both of you. Higher score wins.</p>
   <p id="score"></p>
-  <a id="play" href="https://play.google.com/store/apps/details?id=com.micorlov.videopoker">Get Video Poker on Google Play</a>
+  <a id="play" href="https://play.google.com/store/apps/details?id=com.micorlov.videopoker">Get Video Poker Miami on Google Play</a>
   <p id="note"></p>
 </main>
 <script>
@@ -48,7 +48,7 @@
     return;
   }
   if (isRoom) {
-    document.getElementById('title').textContent = 'Video Poker duel room';
+    document.getElementById('title').textContent = 'Video Poker Miami duel room';
     document.getElementById('rules').textContent = 'Up to 10 friends play the same Jacks or Better cards. Start with 5 hands and keep going up to 100. Highest score wins.';
   } else {
     document.getElementById('score').textContent = 'Score to beat: ' + (+s).toLocaleString('en-US') + ' after ' + n + ' hands';

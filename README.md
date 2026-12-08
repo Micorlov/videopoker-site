@@ -41,11 +41,11 @@ tools/fetch_play.py    refresh listing text, icons and screenshots from Google P
 | `/skills/` | Notes on AI coding-agent skills |
 | `/skills/<post>.html` | One skill note |
 | `/privacy-policy.html` | Website policy (Google Analytics) + links to each app's policy |
-| `/VideoPoker/privacy-policy.html`, `/VideoPoker/terms.html` | Video Poker's own legal pages |
+| `/VideoPoker/privacy-policy.html`, `/VideoPoker/terms.html` | Video Poker Miami's own legal pages |
 
 URLs are case-sensitive on GitHub Pages. `404.html` sends a wrong-case app URL
 (`/videopoker`, `/OMAHAPOKER/`) to the right page. `/terms.html` redirects to
-the Video Poker terms, which is what it used to show.
+the Video Poker Miami terms, which is what it used to show.
 
 ## Everyday jobs
 

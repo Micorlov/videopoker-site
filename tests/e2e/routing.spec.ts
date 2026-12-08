@@ -21,7 +21,7 @@ test('wrong-case blog filter URL redirects and keeps query and hash', async ({ p
   await expect(page).toHaveURL(/\/blog\/VideoPoker\/\?x=1#top$/)
 })
 
-test('/terms.html still lands on the Video Poker terms', async ({ page }) => {
+test('/terms.html still lands on the Video Poker Miami terms', async ({ page }) => {
   await page.goto('/terms.html')
   await expect(page).toHaveURL(/\/VideoPoker\/terms\.html$/)
   await expect(page.locator('h1')).toBeVisible()
