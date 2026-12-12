@@ -372,5 +372,150 @@
    "/blog/slot-ways-left-to-right.html",
    "/blog/slot-hit-frequency.html"
   ]
+ },
+ "/guides/best-video-poker-app-android-offline.html": {
+  "title": "Best Video Poker App for Android (Offline & Free)",
+  "description": "How to pick the best video poker app for Android: plays offline with no wifi, real pay tables, a strategy trainer and no real money. A 5-minute test.",
+  "cta": null,
+  "faq": [
+   [
+    "Can I play video poker offline on Android?",
+    "Yes. Video Poker Offline: Trainer plays every game, pay table and daily bonus with no wifi or mobile data."
+   ],
+   [
+    "What is the best video poker app for learning?",
+    "Pick one that shows the full pay table and has strategy hints, so every hold is checked against the right answer."
+   ],
+   [
+    "Is Video Poker Offline: Trainer free?",
+    "Yes. It is free on Google Play and uses free chips with no real money, no cash value and no prizes."
+   ],
+   [
+    "Can I win real money in a video poker app?",
+    "Not in ours. It has no real money and no prizes; it is for practice and fun only."
+   ]
+  ],
+  "related": [
+   "/guides/how-to-play-video-poker.html",
+   "/guides/jacks-or-better-strategy-chart.html",
+   "/guides/deuces-wild-strategy.html",
+   "/guides/video-poker-pay-tables-odds.html"
+  ]
+ },
+ "/guides/how-to-play-video-poker.html": {
+  "title": "How to Play Video Poker: Step-by-Step for Beginners",
+  "description": "How to play video poker for beginners: the deal, the hold and the draw, hand rankings up to a royal flush, reading the pay table and first strategy tips.",
+  "cta": null,
+  "faq": [
+   [
+    "How do you play video poker?",
+    "You are dealt five cards, choose which to hold, draw once to replace the rest, and the final hand is paid by the pay table."
+   ],
+   [
+    "What is the lowest paying hand in Jacks or Better?",
+    "A pair of jacks, queens, kings or aces. Lower pairs pay nothing."
+   ],
+   [
+    "Which video poker game should a beginner learn first?",
+    "Jacks or Better. It is the base game, and most other games are variations of it."
+   ],
+   [
+    "Is Video Poker Offline: Trainer free?",
+    "Yes. It is free on Google Play and uses free chips with no real money, no cash value and no prizes."
+   ]
+  ],
+  "related": [
+   "/guides/jacks-or-better-strategy-chart.html",
+   "/guides/deuces-wild-strategy.html",
+   "/guides/video-poker-pay-tables-odds.html",
+   "/guides/best-video-poker-app-android-offline.html"
+  ]
+ },
+ "/guides/video-poker-pay-tables-odds.html": {
+  "title": "Video Poker Pay Tables & Odds, With Royal Flush Odds",
+  "description": "Video poker pay tables explained: 9/6 vs 8/5 Jacks or Better, return by pay table, the odds of every hand and the royal flush odds (about 1 in 40,000).",
+  "cta": null,
+  "faq": [
+   [
+    "What are the odds of a royal flush in video poker?",
+    "About 1 in 40,000 hands in Jacks or Better with perfect play (1 in 40,391 on a 9/6 table). A dealt royal is 1 in 649,740."
+   ],
+   [
+    "What does 9/6 mean in video poker?",
+    "The full house pays 9 and the flush pays 6 per coin. A 9/6 Jacks or Better table returns about 99.54% with perfect play."
+   ],
+   [
+    "Is 8/5 Jacks or Better worse than 9/6?",
+    "Yes. 8/5 returns about 97.30%, more than two points lower than 9/6."
+   ],
+   [
+    "Is Video Poker Offline: Trainer free?",
+    "Yes. It is free on Google Play and uses free chips with no real money, no cash value and no prizes."
+   ]
+  ],
+  "related": [
+   "/guides/how-to-play-video-poker.html",
+   "/guides/jacks-or-better-strategy-chart.html",
+   "/guides/deuces-wild-strategy.html",
+   "/guides/best-video-poker-app-android-offline.html"
+  ]
+ },
+ "/guides/jacks-or-better-strategy-chart.html": {
+  "title": "Jacks or Better Strategy Chart (9/6), Printable",
+  "description": "The full 9/6 Jacks or Better strategy chart as a printable hold table, the paytable it assumes, worked examples and the holds players most often get wrong.",
+  "cta": null,
+  "faq": [
+   [
+    "What is the best hold in Jacks or Better?",
+    "Read the chart from the top and keep the first combination your five cards make."
+   ],
+   [
+    "Should I keep a low pair or four to a flush?",
+    "Four to a flush. It is higher on the chart than a low pair."
+   ],
+   [
+    "Can I print the Jacks or Better chart?",
+    "Yes. Use the Print this chart button; the page prints the paytable and chart without menus."
+   ],
+   [
+    "Is Video Poker Offline: Trainer free?",
+    "Yes. It is free on Google Play and uses free chips with no real money, no cash value and no prizes."
+   ]
+  ],
+  "related": [
+   "/guides/deuces-wild-strategy.html",
+   "/guides/how-to-play-video-poker.html",
+   "/guides/video-poker-pay-tables-odds.html",
+   "/guides/best-video-poker-app-android-offline.html"
+  ]
+ },
+ "/guides/deuces-wild-strategy.html": {
+  "title": "Deuces Wild Strategy Chart: What to Hold, Printable",
+  "description": "A simple, printable Deuces Wild video poker strategy chart: count your deuces, then keep the first hold on the list. Full-pay paytable, examples and mistakes.",
+  "cta": null,
+  "faq": [
+   [
+    "What is the first step in Deuces Wild strategy?",
+    "Count your deuces, then use the hold list for that number. Never discard a deuce."
+   ],
+   [
+    "Does a pair of jacks pay in Deuces Wild?",
+    "No. Three of a kind is the smallest paying hand."
+   ],
+   [
+    "Should I keep two pair in Deuces Wild?",
+    "No. Keep one pair and draw three."
+   ],
+   [
+    "Is Video Poker Offline: Trainer free?",
+    "Yes. It is free on Google Play and uses free chips with no real money, no cash value and no prizes."
+   ]
+  ],
+  "related": [
+   "/guides/jacks-or-better-strategy-chart.html",
+   "/guides/how-to-play-video-poker.html",
+   "/guides/video-poker-pay-tables-odds.html",
+   "/guides/best-video-poker-app-android-offline.html"
+  ]
  }
 }

@@ -588,3 +588,19 @@ footer a:hover { color: var(--primary); }
   .table-fit .paytable-compare thead th { font-size: 10px; letter-spacing: 0.02em; }
 }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* ---------- guides: video poker cluster box and printable strategy charts ---------- */
+.guide-cluster { border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; margin: 28px 0; }
+.guide-cluster h2 { font-size: 18px; margin: 0 0 8px; border-top: 0; padding-top: 0; }
+.guide-cluster ul { margin: 0; }
+.print-btn { font: inherit; font-size: 14px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: inherit; cursor: pointer; }
+@media print {
+  header.bar, footer, .cta-row, .related, .guide-cluster, .no-print { display: none !important; }
+  body { background: #fff !important; color: #000 !important; }
+  .post-body, .post-head { max-width: none !important; }
+  .chart-scroll { overflow: visible; }
+  .paytable-compare { min-width: 0 !important; font-size: 11pt; page-break-inside: avoid; break-inside: avoid; }
+  .paytable-compare th, .paytable-compare td, .paytable-compare caption { color: #000 !important; border-color: #999 !important; }
+  h2, h3 { page-break-after: avoid; break-after: avoid; }
+  a { color: #000 !important; text-decoration: none; }
+}
