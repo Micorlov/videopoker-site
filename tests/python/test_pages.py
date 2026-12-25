@@ -92,7 +92,7 @@ class TestPicker(Base):
 
 
 class TestLanguageMetadata(Base):
-    PAGE = ('<html lang="en">\n<meta property="og:locale" content="en_GB">\n'
+    PAGE = ('<html lang="en">\n<meta property="og:locale" content="en_US">\n'
             '<a href="/blog/">x</a>\n</html>')
 
     def test_declares_the_language_and_its_direction(self):

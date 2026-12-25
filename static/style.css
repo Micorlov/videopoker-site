@@ -473,6 +473,7 @@ code { font-size: 0.9em; color: var(--cyan); font-family: ui-monospace, SFMono-R
 .chart { margin: 30px 0; max-width: var(--measure); padding: 16px; background: var(--lowest); border: 1px solid var(--line); border-radius: var(--radius); }
 .chart figcaption { color: var(--dim); font-size: 13px; line-height: 1.5; padding-top: 12px; }
 .chart img { display: block; width: 100%; height: auto; border-radius: var(--radius); }
+.chart.shot { max-width: 320px; }
 .chart svg { display: block; width: 100%; max-width: 500px; height: auto; }
 .chart svg text { fill: var(--muted); font-family: var(--sans); font-size: 12px; font-variant-numeric: tabular-nums; }
 .chart svg text.strong { fill: var(--text); font-weight: 600; }
