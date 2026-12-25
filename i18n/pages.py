@@ -82,7 +82,7 @@ def _language_meta(page, locale):
     )
     if not swapped:
         raise SystemExit('a page did not carry <html lang="en"> to replace')
-    return page.replace('content="en_GB"', f'content="{locale.og_locale}"', 1)
+    return page.replace('content="en_US"', f'content="{locale.og_locale}"', 1)
 
 
 def alternates_block(path, languages, default, site, default_listed=True):

@@ -58,7 +58,11 @@ PAGES = {}  # site path -> the finished English page, in build order
 # BASE_PAGES keeps those pages without the extras, so a language that has not
 # translated them yet still publishes the page instead of losing it.
 SEO = {}
-BASE_PAGES = {}
+BASE_PAGES = {}  # path -> older versions to fall back to, newest first
+# English-only guide link blocks (home page, blackjack posts and app pages) come
+# in a last pass of their own, so a language that has the SEO extras but not
+# these blocks keeps the extras rather than dropping back to the bare page.
+LINKS = False
 TITLES = {}  # post/guide url -> title, for the related-link lists
 # Offered to search (sitemap, hreflang, no noindex): English except /skills/,
 # these languages' blackjack posts, and every path in content/search-console-keep.txt
@@ -264,10 +268,10 @@ def link_list(urls):
     return f"<ul>{items}</ul>"
 
 
-def link_section(heading, urls):
+def link_section(heading, urls, id="popular"):
     if not urls:
         return ""
-    return f'''<section class="wrap" id="popular">
+    return f'''<section class="wrap" id="{id}">
   <h2>{heading}</h2>
   <div class="listing">{link_list(urls)}</div>
 </section>'''
@@ -428,6 +432,7 @@ def page(path, *, title, description, body, group, og_title=None, og_description
         "header_cta": cta,
         "blog_current": ' aria-current="page"' if path.startswith("/blog/") else "",
         "skills_current": ' aria-current="page"' if path.startswith("/skills/") else "",
+        "guides_current": ' aria-current="page"' if path.startswith("/guides/") else "",
         "body": body.strip(),
         "email": EMAIL,
         "year": str(dt.date.today().year),
@@ -501,7 +506,7 @@ def localize_site(requested=None):
     for path, text in PAGES.items():
         if not translatable(path, text):
             continue
-        versions = [(t, segments.extract(t)) for t in (text, BASE_PAGES.get(path)) if t]
+        versions = [(t, segments.extract(t)) for t in (text, *BASE_PAGES.get(path, ()))]
         for loc in wanted:
             mem = memories[loc.code]
             for version, texts in versions:
@@ -661,6 +666,7 @@ def build_home(apps, posts, abs_, skills=(), guides=()):
   {app_cards(live)}
 </section>
 {testing_section}
+{link_section("Blackjack guides", [g["url"] for g in guides if g.get("app") == "Blackjack21"] if LINKS else [], "blackjack-guides")}
 {link_section("Popular guides", list(SEO))}
 <section class="wrap band" id="blog">
   <p class="hud-kicker"><span class="pip" aria-hidden="true"></span><a href="{FEED}">RSS</a></p>
@@ -793,7 +799,11 @@ def app_posts_section(app, posts, abs_, heading="From the blog"):
 
 
 def app_guides_section(app, guides):
-    mine = [g for g in guides if g.get("app") == app["slug"]]
+    blackjack = app["slug"] in BLACKJACK_APPS
+    if blackjack and not LINKS:
+        return ""  # retitled guides: translated pages fall back to the page without them
+    # The blackjack apps share one set of guides, so the coaching app lists them too.
+    mine = [g for g in guides if g.get("app") == app["slug"] or (blackjack and g.get("app") in BLACKJACK_APPS)]
     if not mine:
         return ""
     lede = ("How-to guides that go with this app." if app["category"] in ("Tools", "Video tools")
@@ -1028,6 +1038,14 @@ def build_post(p, posts, abs_):
         head, found, tail = article.partition(foot)
         article = head + extra.lstrip() + "\n\n" + found + tail
     cta = "\n    " + top_cta(abs_[seo["cta"]]) if seo else ""
+    guides = ""
+    if LINKS and p["app"] in BLACKJACK_APPS:
+        guides = f"""
+  <aside class="related wrap-inner" id="guides">
+    <h2>Blackjack guides</h2>
+    {link_list(["/guides/blackjack-basic-strategy.html", "/guides/how-to-play-blackjack-rules.html",
+                "/guides/best-free-blackjack-app-no-internet.html"])}
+  </aside>"""
     page(
         p["url"],
         title=seo.get("title") or fit_title(p["seo_title"]),
@@ -1047,7 +1065,7 @@ def build_post(p, posts, abs_):
 
   <article class="post-body">
 {article}
-  </article>
+  </article>{guides}
 {post_sequence(older, newer)}
 {more}
 </main>
@@ -1211,12 +1229,39 @@ def guide_cta(g):
   </div>"""
 
 
+# The hub groups guides by the game they go with. The last group, apps None, takes the rest.
+GUIDE_GROUPS = (
+    ("Blackjack guides", BLACKJACK_APPS,
+     "Guides for playing blackjack (21) on a phone: the rules, the basic strategy chart, how to find a free "
+     "blackjack app that really works offline, and how to make the cards and totals easy to see and hear."),
+    ("Video poker and poker guides", ("VideoPoker", "OmahaPoker", "PokerVsDealer", "HoldemCoach"),
+     "Strategy charts for video poker, and the rules and hand rankings of poker games such as Omaha."),
+    ("Racing and riding guides", ("PinkSlipKings", "DirtBikeFlorida"),
+     "Tuning, launch and riding tips for drag racing and dirt bike games, and how to pick one that plays offline."),
+    ("Pool guides", ("EightBallsPool",),
+     "The rules of 8-ball and 9-ball pool, explained for beginners."),
+    ("App how-tos", None,
+     "Step-by-step how-tos for our Android tools."),
+)
+
+
 def build_guides(guides):
+    sections, placed = [], set()
+    for heading, group_apps, intro in GUIDE_GROUPS:
+        mine = [g for g in guides if g["slug"] not in placed and (group_apps is None or g.get("app") in group_apps)]
+        if not mine:
+            continue
+        placed.update(g["slug"] for g in mine)
+        sections.append(f"""<section>
+  <h2>{heading}</h2>
+  <p class="section-lede">{intro}</p>
+  {skill_items(mine)}
+</section>""")
     page(
         "/guides/",
-        title=fit_title("Guides — game rules and strategy"),
-        description="Rules, strategy charts and how-to guides for video poker, blackjack, Omaha poker, "
-                    "dirt bike and drag racing games on Android.",
+        title=fit_title("Blackjack, poker and game guides for Android"),
+        description="Free guides for Android card and casino games: blackjack rules, basic strategy charts, "
+                    "offline blackjack apps, video poker strategy and Omaha poker rules.",
         og_title=f"{STUDIO} guides",
         body=f"""
 <main class="post wrap">
@@ -1224,8 +1269,7 @@ def build_guides(guides):
     <h1>Guides</h1>
     <p class="standfirst">Rules, strategy charts and how-to guides for the games we make, written to be useful whether or not you play ours.</p>
   </div>
-  <h2 class="sr-only">All guides</h2>
-  {skill_items(guides)}
+  {chr(10).join(sections)}
 </main>
 """,
         group="Guides",
@@ -1244,7 +1288,14 @@ def build_guides(guides):
 
 def build_guide(g, guides):
     plain = re.sub("<[^>]+>", "", g["title"])
-    others = [q for q in guides if q["slug"] != g["slug"]]
+    # Guides for the same game first (sorted is stable, so each part keeps date order).
+    others = sorted((q for q in guides if q["slug"] != g["slug"]), key=lambda q: q.get("app") != g.get("app"))[:5]
+    body = g["body"].strip()
+    if g.get("image"):
+        w, h = image_size(STATIC / g["image"].lstrip("/"))
+        shot = (f'\n<figure class="chart shot"><img src="{g["image"]}" width="{w}" height="{h}" '
+                f'alt="{esc(g["image_alt"], quote=True)}" loading="lazy"></figure>')
+        body = body.replace("</p>", "</p>" + shot, 1)
     more = (
         f"""
   <aside class="related wrap-inner">
@@ -1262,6 +1313,7 @@ def build_guide(g, guides):
         description=seo.get("description") or g["seo_description"],
         og_title=plain,
         og_type="article",
+        og_image=g.get("image"),
         published=g["date"],
         modified=g["modified"],
         header_app=header_app,
@@ -1275,7 +1327,7 @@ def build_guide(g, guides):
   </div>
 
   <article class="post-body">
-{g['body'].strip()}{extra}
+{body}{extra}
   </article>
   <div class="wrap-inner">
   {guide_cta(g)}
@@ -1295,10 +1347,10 @@ def build_guide(g, guides):
                 "inLanguage": "en",
                 "wordCount": g["words"],
                 "articleSection": "Guides",
-                "author": {"@type": "Person", "@id": PERSON_ID, "name": AUTHOR},
+                "author": {"@type": "Person", "@id": PERSON_ID, "name": AUTHOR, "url": SITE + "/"},
                 "publisher": {"@type": "Organization", "@id": ORG_ID, "name": STUDIO,
                               "logo": {"@type": "ImageObject", "url": SITE + "/img/mark-512.png"}},
-                "image": SITE + DEFAULT_OG,
+                "image": SITE + (g.get("image") or DEFAULT_OG),
                 "mainEntityOfPage": {"@type": "WebPage", "@id": SITE + g["url"]},
                 "about": {"@id": g["store_url"]},
             },
@@ -1310,6 +1362,7 @@ def build_guide(g, guides):
                 "operatingSystem": "Android",
                 "applicationCategory": "GameApplication",
                 "url": g["store_url"],
+                **({"image": SITE + f"/img/apps/{g['app']}/icon.jpg"} if g.get("app") else {}),
                 "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
                 "author": {"@type": "Organization", "@id": ORG_ID, "name": STUDIO},
             },
@@ -1485,13 +1538,21 @@ def collect():
             redirect(old + "/", target)
             redirect(old + ".html", target)
 
+    global LINKS
     SEO.clear()
+    LINKS = False
     build_all()
     plain = dict(PAGES)
     SEO.update(json.loads((CONTENT / "seo.json").read_text()))
     build_all()
+    extras = dict(PAGES)
+    LINKS = True
+    build_all()
     BASE_PAGES.clear()
-    BASE_PAGES.update({path: t for path, t in plain.items() if PAGES[path] != t})
+    for path, final in PAGES.items():
+        older = [t for t in dict.fromkeys((extras[path], plain[path])) if t != final]
+        if older:
+            BASE_PAGES[path] = older
     return apps, posts, skills, guides, abs_
 
 

@@ -145,8 +145,8 @@
   ]
  },
  "/guides/blackjack-basic-strategy.html": {
-  "title": "Blackjack basic strategy chart for beginners",
-  "description": "Blackjack basic strategy charts for hard totals, soft totals and pairs in a six-deck game, with the few rules a beginner should learn first.",
+  "title": "Blackjack basic strategy chart for beginners (6 decks)",
+  "description": "Blackjack basic strategy chart for 6 decks, dealer stands on soft 17: hard totals, soft totals and pairs, plus the 6 rules beginners should learn first.",
   "cta": null,
   "faq": [
    [
@@ -174,8 +174,8 @@
   ]
  },
  "/guides/how-to-play-blackjack-rules.html": {
-  "title": "Blackjack rules for beginners: how to play 21",
-  "description": "Blackjack rules for beginners: card values, one round from bet to payout, hit, stand, double down, split, insurance and surrender.",
+  "title": "How to play blackjack (21): rules for beginners",
+  "description": "How to play blackjack (21) for beginners: card values, one round step by step, when to hit, stand, double or split, dealer rules and 3:2 payouts.",
   "cta": null,
   "faq": [
    [
